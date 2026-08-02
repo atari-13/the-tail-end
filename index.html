@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Tail End — interactive</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#211f1c;
+    --paper:#eee7d8;
+    --paper-dim:#e2d9c4;
+    --used: #9a917c;
+    --left: #b5462f;
+    --left-soft: #d98a72;
+    --gold:#c89b3c;
+    --line: rgba(33,31,28,0.14);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:56px 24px 120px;}
+
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--left);
+    margin-bottom:14px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-optical-sizing:auto;
+    font-weight:600;
+    font-size:clamp(38px,6vw,64px);
+    line-height:1.02;
+    margin:0 0 18px;
+    letter-spacing:-.01em;
+  }
+  .lede{
+    font-size:17px;
+    line-height:1.6;
+    max-width:60ch;
+    color:rgba(33,31,28,0.78);
+    margin:0 0 8px;
+  }
+  .lede b{color:var(--ink);font-weight:600;}
+  .source{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:rgba(33,31,28,0.5);
+    margin-top:18px;
+  }
+  .source a{color:inherit;}
+
+  .panel{
+    margin-top:48px;
+    background:var(--paper-dim);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:24px 28px;
+  }
+  .panel-title{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:rgba(33,31,28,0.55);
+    margin-bottom:16px;
+  }
+  .basics{
+    display:flex;
+    gap:32px;
+    flex-wrap:wrap;
+  }
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:12px;color:rgba(33,31,28,0.6);}
+  .field input{
+    font-family:'JetBrains Mono',monospace;
+    font-size:20px;
+    width:76px;
+    background:transparent;
+    border:none;
+    border-bottom:2px solid var(--ink);
+    padding:2px 0;
+    color:var(--ink);
+  }
+  .field input:focus{outline:none;border-color:var(--left);}
+  .field .hint{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(33,31,28,0.45);}
+
+  .rows{margin-top:44px;display:flex;flex-direction:column;gap:0;}
+  .row{
+    padding:26px 0;
+    border-top:1px solid var(--line);
+    display:grid;
+    grid-template-columns:1fr;
+    gap:16px;
+  }
+  .row:last-child{border-bottom:1px solid var(--line);}
+  .row-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .row-title{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .row-title input.label{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:22px;
+    background:transparent;
+    border:none;
+    border-bottom:1px dashed transparent;
+    color:var(--ink);
+    padding:0;
+    min-width:80px;
+  }
+  .row-title input.label:focus{outline:none;border-bottom:1px dashed var(--ink);}
+  .row-stat{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    color:rgba(33,31,28,0.55);
+    text-align:right;
+  }
+  .row-stat strong{color:var(--left);font-weight:500;font-size:15px;}
+
+  .lifeshare{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+    color:var(--left);
+    background:rgba(181,70,47,0.09);
+    border:1px solid rgba(181,70,47,0.25);
+    border-radius:3px;
+    padding:8px 12px;
+    display:inline-block;
+    width:fit-content;
+  }
+  .lifeshare b{font-size:15px;}
+
+  .row-controls{
+    display:flex;
+    gap:22px;
+    flex-wrap:wrap;
+    align-items:flex-end;
+  }
+  .mini-field{display:flex;flex-direction:column;gap:4px;}
+  .mini-field label{
+    font-size:10.5px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:rgba(33,31,28,0.5);
+  }
+  .mini-field input, .mini-field select{
+    font-family:'JetBrains Mono',monospace;
+    font-size:14px;
+    width:56px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:4px 6px;
+    color:var(--ink);
+  }
+  .mini-field select{width:88px;}
+  .mini-field input:focus, .mini-field select:focus{outline:none;border-color:var(--left);}
+  .remove-btn{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:rgba(33,31,28,0.4);
+    background:none;
+    border:none;
+    cursor:pointer;
+    align-self:flex-end;
+    padding:4px 2px;
+  }
+  .remove-btn:hover{color:var(--left);}
+
+  .grid{
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+    margin-top:4px;
+    max-width:100%;
+  }
+  .dot{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:var(--used);
+    opacity:0.35;
+    flex:0 0 auto;
+  }
+  .dot.left{
+    background:var(--left);
+    opacity:1;
+  }
+  .scale-note{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:rgba(33,31,28,0.45);
+    margin-top:6px;
+  }
+
+  .add-row{
+    margin-top:20px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    background:none;
+    border:1px dashed rgba(33,31,28,0.35);
+    border-radius:4px;
+    padding:10px 16px;
+    color:rgba(33,31,28,0.65);
+    cursor:pointer;
+  }
+  .add-row:hover{border-color:var(--left);color:var(--left);}
+
+  .footer-note{
+    margin-top:64px;
+    padding-top:24px;
+    border-top:1px solid var(--line);
+    font-size:13px;
+    line-height:1.6;
+    color:rgba(33,31,28,0.55);
+    max-width:60ch;
+  }
+  .footer-note b{color:var(--ink);}
+
+  @media (max-width:600px){
+    .row-controls{gap:14px;}
+    .row-stat{text-align:left;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Interactive · after Tim Urban's "The Tail End"</div>
+  <h1>How much is<br>actually left?</h1>
+  <p class="lede">Most of what fills a life is <b>self-limited</b> — books, ballgames, swims — and spread evenly across your years. But time with the people you love is <b>relationship-limited</b>: it front-loads into childhood, then quietly thins out. Set your own numbers below and watch each dot grid update. For anything measured in days, you'll also see how small that number is against every day you'll ever live.</p>
+  <div class="source">based on waitbutwhy.com/2015/12/the-tail-end.html — Tim Urban</div>
+
+  <div class="panel">
+    <div class="panel-title">Your numbers</div>
+    <div class="basics">
+      <div class="field">
+        <label>Current age</label>
+        <input type="number" id="curAge" value="34" min="1" max="110">
+      </div>
+      <div class="field">
+        <label>Expected age at end of life</label>
+        <input type="number" id="lifeExp" value="70" min="1" max="120">
+      </div>
+      <div class="field">
+        <span class="hint" id="lifeDaysHint"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="rows" id="rows"></div>
+
+  <button class="add-row" id="addRow">+ add a person or activity</button>
+
+  <div class="footer-note">
+    <b>Reading a row:</b> "years already had" is how long this has been part of your life so far (for a parent, usually your current age). "Years left" defaults to your own remaining years — override it for people, since a parent's remaining years depends on <i>their</i> life expectancy, not yours. If your time with someone changed — e.g. you lived with them daily as a kid, then saw them far less as an adult — fill in "for first N yrs" and "at rate/yr then": that covers the early period at the old rate, and "per year" covers the rest of "years already had" plus everything still to come. <b>Dot scale</b> controls what one dot represents (1 day, 10 days, etc.).
+  </div>
+</div>
+
+<script>
+const curAgeEl = document.getElementById('curAge');
+const lifeExpEl = document.getElementById('lifeExp');
+const rowsEl = document.getElementById('rows');
+const lifeDaysHint = document.getElementById('lifeDaysHint');
+
+function remainingYears(){
+  return Math.max(0, Number(lifeExpEl.value) - Number(curAgeEl.value));
+}
+function totalLifeDays(){
+  return Number(lifeExpEl.value) * 365;
+}
+
+const SCALE_OPTIONS = [1,5,10,25,50,100,500,1000];
+
+let rows = [
+  { label: "Time with Mom",        perYear: 30,  yearsHad: null, yearsLeft: 10, unit: "days", dotScale: "auto", earlyYears: 24, earlyRate: 365 },
+  { label: "Time with Dad",        perYear: 10,  yearsHad: null, yearsLeft: 10, unit: "days", dotScale: "auto", earlyYears: null, earlyRate: null },
+  { label: "Hangouts with a sibling", perYear: 15, yearsHad: null, yearsLeft: null, unit: "days", dotScale: "auto", earlyYears: null, earlyRate: null },
+  { label: "Group hangs, old friends", perYear: 1, yearsHad: null, yearsLeft: 40, unit: "hangouts", dotScale: "auto", earlyYears: null, earlyRate: null },
+  { label: "Books read",           perYear: 5,   yearsHad: null, yearsLeft: null, unit: "books", dotScale: "auto", earlyYears: null, earlyRate: null },
+  { label: "Ocean swims",          perYear: 1,   yearsHad: null, yearsLeft: null, unit: "swims", dotScale: "auto", earlyYears: null, earlyRate: null },
+  { label: "Favorite team's games attended", perYear: 0.33, yearsHad: null, yearsLeft: null, unit: "games", dotScale: "auto", earlyYears: null, earlyRate: null },
+];
+
+function effectiveYearsHad(r){
+  return r.yearsHad === null ? Number(curAgeEl.value) : r.yearsHad;
+}
+function effectiveYearsLeft(r){
+  return r.yearsLeft === null ? remainingYears() : r.yearsLeft;
+}
+function isDayUnit(unit){
+  return /day/i.test((unit||'').trim());
+}
+function pickAutoScale(total){
+  for (const s of SCALE_OPTIONS){ if (total/s <= 300) return s; }
+  return SCALE_OPTIONS[SCALE_OPTIONS.length-1];
+}
+
+function render(){
+  lifeDaysHint.textContent = `= ${totalLifeDays().toLocaleString()} days, start to finish`;
+  rowsEl.innerHTML = '';
+  rows.forEach((r, i) => {
+    const yearsHad = effectiveYearsHad(r);
+    const yearsLeft = effectiveYearsLeft(r);
+    let totalDone;
+    if (r.earlyYears !== null && r.earlyRate !== null){
+      const earlyYrs = Math.min(r.earlyYears, yearsHad);
+      const laterYrs = Math.max(0, yearsHad - earlyYrs);
+      totalDone = Math.round(r.earlyRate * earlyYrs + r.perYear * laterYrs);
+    } else {
+      totalDone = Math.round(r.perYear * yearsHad);
+    }
+    const totalLeft = Math.round(r.perYear * yearsLeft);
+    const total = totalDone + totalLeft;
+    const pctLeft = total > 0 ? Math.round((totalLeft/total)*100) : 0;
+    const pctDone = total > 0 ? Math.round((totalDone/total)*100) : 0;
+
+    const scale = r.dotScale === 'auto' ? pickAutoScale(total) : Number(r.dotScale);
+    const doneDots = Math.round(totalDone/scale);
+    const leftDots = totalLeft > 0 ? Math.max(1, Math.round(totalLeft/scale)) : 0;
+
+    const dayUnit = isDayUnit(r.unit);
+    let lifeshareHTML = '';
+    if (dayUnit){
+      const lifeDays = totalLifeDays();
+      const pctOfLife = lifeDays > 0 ? (totalLeft/lifeDays*100) : 0;
+      const pctStr = pctOfLife < 1 ? pctOfLife.toFixed(2) : pctOfLife.toFixed(1);
+      lifeshareHTML = `<div class="lifeshare">${totalLeft.toLocaleString()} days left · <b>${pctStr}%</b> of your whole life</div>`;
+    }
+
+    const row = document.createElement('div');
+    row.className = 'row';
+
+    const scaleOptionsHTML = ['auto', ...SCALE_OPTIONS].map(opt => {
+      const val = String(opt);
+      const label = opt === 'auto' ? 'Auto' : `1 = ${opt}`;
+      const selected = String(r.dotScale) === val ? 'selected' : '';
+      return `<option value="${val}" ${selected}>${label}</option>`;
+    }).join('');
+
+    row.innerHTML = `
+      <div class="row-head">
+        <div class="row-title">
+          <input class="label" value="${r.label}" data-i="${i}" data-f="label">
+        </div>
+        <div class="row-stat"><strong>${totalLeft.toLocaleString()}</strong> ${r.unit} left · ${pctDone}% already spent · ${pctLeft}% remains</div>
+      </div>
+      ${lifeshareHTML}
+      <div class="row-controls">
+        <div class="mini-field">
+          <label>per year</label>
+          <input type="text" inputmode="decimal" value="${r.perYear}" data-i="${i}" data-f="perYear">
+        </div>
+        <div class="mini-field">
+          <label>years already had</label>
+          <input type="text" inputmode="decimal" placeholder="${Number(curAgeEl.value)}" value="${r.yearsHad === null ? '' : r.yearsHad}" data-i="${i}" data-f="yearsHad">
+        </div>
+        <div class="mini-field">
+          <label>for first N yrs</label>
+          <input type="text" inputmode="decimal" placeholder="—" value="${r.earlyYears === null ? '' : r.earlyYears}" data-i="${i}" data-f="earlyYears">
+        </div>
+        <div class="mini-field">
+          <label>at rate/yr then</label>
+          <input type="text" inputmode="decimal" placeholder="—" value="${r.earlyRate === null ? '' : r.earlyRate}" data-i="${i}" data-f="earlyRate">
+        </div>
+        <div class="mini-field">
+          <label>years left</label>
+          <input type="text" inputmode="decimal" placeholder="${remainingYears()}" value="${r.yearsLeft === null ? '' : r.yearsLeft}" data-i="${i}" data-f="yearsLeft">
+        </div>
+        <div class="mini-field">
+          <label>unit</label>
+          <input type="text" value="${r.unit}" data-i="${i}" data-f="unit" style="width:80px;">
+        </div>
+        <div class="mini-field">
+          <label>dot scale</label>
+          <select data-i="${i}" data-f="dotScale">${scaleOptionsHTML}</select>
+        </div>
+        <button class="remove-btn" data-i="${i}">remove ✕</button>
+      </div>
+      <div class="grid">
+        ${Array.from({length: doneDots}).map(()=> `<span class="dot"></span>`).join('')}
+        ${Array.from({length: leftDots}).map(()=> `<span class="dot left"></span>`).join('')}
+      </div>
+      <div class="scale-note">1 dot = ${scale.toLocaleString()} ${r.unit} · ${doneDots.toLocaleString()} dots already had, ${leftDots.toLocaleString()} dots left</div>
+    `;
+    rowsEl.appendChild(row);
+  });
+
+  rowsEl.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', onFieldChange);
+  });
+  rowsEl.querySelectorAll('select').forEach(sel => {
+    sel.addEventListener('change', onFieldChange);
+  });
+  rowsEl.querySelectorAll('.remove-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      rows.splice(Number(btn.dataset.i), 1);
+      render();
+    });
+  });
+}
+
+function onFieldChange(e){
+  const i = Number(e.target.dataset.i);
+  const f = e.target.dataset.f;
+  const caretPos = (typeof e.target.selectionStart === 'number') ? e.target.selectionStart : null;
+  let val = e.target.value;
+  if (f === 'perYear'){
+    val = Number(val); if (isNaN(val) || val < 0) val = 0;
+  } else if (f === 'yearsHad' || f === 'yearsLeft' || f === 'earlyYears' || f === 'earlyRate'){
+    val = val === '' ? null : Math.max(0, Number(val));
+  }
+  rows[i][f] = val;
+  render();
+  const selector = `[data-i="${i}"][data-f="${f}"]`;
+  const el = rowsEl.querySelector(selector);
+  if (el){
+    el.focus();
+    if (caretPos !== null && typeof el.setSelectionRange === 'function'){
+      const pos = Math.min(caretPos, el.value.length);
+      el.setSelectionRange(pos, pos);
+    }
+  }
+}
+
+document.getElementById('addRow').addEventListener('click', () => {
+  rows.push({ label: "New thing", perYear: 1, yearsHad: null, yearsLeft: null, unit: "times", dotScale: "auto", earlyYears: null, earlyRate: null });
+  render();
+});
+
+curAgeEl.addEventListener('input', render);
+lifeExpEl.addEventListener('input', render);
+
+render();
+</script>
+</body>
+</html>
